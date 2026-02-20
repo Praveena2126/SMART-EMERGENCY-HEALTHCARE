@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhysioExpert Pro | 50 Specialists</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] min-h-screen" x-data="clinicMaster()">
+
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-200">
+                <i data-lucide="shield-plus"></i>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Physio<span class="text-indigo-600">Expert</span></h1>
+        </div>
+
+        <div class="flex bg-slate-100 p-1 rounded-xl">
+            <button @click="view = 'therapist'" :class="view === 'therapist' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500'" class="px-5 py-2 rounded-lg text-xs font-bold transition-all">Specialists</button>
+            <button @click="view = 'patient'" :class="view === 'patient' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500'" class="px-5 py-2 rounded-lg text-xs font-bold transition-all">Billing</button>
+            <button @click="view = 'history'" :class="view === 'history' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500'" class="px-5 py-2 rounded-lg text-xs font-bold transition-all">Proofs</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6">
+        
+        <div x-show="view === 'therapist'" x-cloak>
+            <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-black text-slate-800">Available Specialists (50)</h2>
+                    <p class="text-slate-500 font-medium">Click on a specialist to start billing</p>
+                </div>
+                <div class="relative w-full md:w-80">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4"></i>
+                    <input type="text" x-model="searchQuery" placeholder="Search doctor or specialty..." 
+                           class="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <template x-for="t in filteredTherapists" :key="t.id">
+                    <div @click="selectSpecialist(t)" class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg transition-colors"
+                                 :class="t.id % 2 === 0 ? 'bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white' : 'bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'"
+                                 x-text="t.initials">
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 group-hover:text-indigo-600" x-text="t.name"></h3>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" x-text="t.specialty"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-[11px] font-bold border-t border-slate-50 pt-4">
+                            <span class="text-slate-400">EXP: <span class="text-slate-800" x-text="t.exp + 'Yrs'"></span></span>
+                            <span class="text-indigo-600" x-text="'₹' + t.fee"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="view === 'patient'" x-cloak class="grid grid-cols-12 gap-8">
+            <div class="col-span-12 lg:col-span-4">
+                <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200">
+                    <div class="mb-6 pb-6 border-b border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Assigned Doctor</p>
+                        <h2 class="text-xl font-black text-indigo-600" x-text="selectedTherapist.name"></h2>
+                        <p class="text-xs font-bold text-slate-500" x-text="selectedTherapist.specialty"></p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Patient Name</label>
+                            <input type="text" x-model="patient.name" class="w-full mt-1.5 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Treatment Date</label>
+                            <input type="date" x-model="appointmentDate" class="w-full mt-1.5 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-8">
+                <div class="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl">
+                    <div class="flex justify-between items-start mb-10">
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Grand Total</p>
+                            <h3 class="text-7xl font-black tracking-tighter mt-2" x-text="'₹' + totalAmount"></h3>
+                        </div>
+                        <div class="bg-white/10 p-4 rounded-3xl text-right">
+                            <p class="text-[10px] font-bold text-indigo-300">SESSION FEE</p>
+                            <p class="text-xl font-bold" x-text="'₹' + selectedTherapist.fee"></p>
+                        </div>
+                    </div>
+                    
+                    <button @click="generateInvoice()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-6 rounded-2xl font-black text-sm uppercase tracking-[0.2em] transition-all">
+                        Finalize & Save Proof
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="view === 'history'" x-cloak>
+            <h2 class="text-3xl font-black text-slate-800 mb-6">Recent Proofs</h2>
+            <div class="bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase">Patient</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase">Doctor</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase">Date</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        <template x-for="rec in bookings">
+                            <tr>
+                                <td class="p-6 font-bold text-slate-800" x-text="rec.name"></td>
+                                <td class="p-6 text-sm font-medium text-slate-600" x-text="rec.doc"></td>
+                                <td class="p-6 text-sm text-slate-400" x-text="rec.date"></td>
+                                <td class="p-6 font-black text-indigo-600" x-text="'₹' + rec.total"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function clinicMaster() {
+            const firstNames = ["Arun", "Sanjay", "Deepak", "Vikram", "Rahul", "Priya", "Anjali", "Meera", "Kavita", "Sneha"];
+            const lastNames = ["Kumar", "Sharma", "Reddy", "Verma", "Iyer", "Nair", "Patel", "Singh", "Das", "Joshi"];
+            const specs = ["Ortho Specialist", "Neuro Physiotherapist", "Sports Expert", "Pediatric Physio", "Cardio specialist"];
+
+            return {
+                view: 'therapist',
+                searchQuery: '',
+                appointmentDate: new Date().toISOString().split('T')[0],
+                patient: { name: 'Amit Verma' },
+                bookings: [],
+                totalAmount: '1,200',
+                
+                // DATA GENERATION (50 DOCTORS - NO PHOTOS)
+                therapists: Array.from({ length: 50 }, (_, i) => {
+                    const fName = firstNames[i % 10];
+                    const lName = lastNames[Math.floor(i / 5) % 10];
+                    const fullName = `Dr. ${fName} ${lName}`;
+                    return {
+                        id: i + 1,
+                        name: fullName,
+                        // Generate Initials (e.g., AK)
+                        initials: fName[0] + lName[0],
+                        specialty: specs[i % 5],
+                        exp: Math.floor(Math.random() * 12) + 4,
+                        fee: [800, 1000, 1200, 1500, 2000][i % 5]
+                    };
+                }),
+
+                selectedTherapist: { name: 'Select a Doctor', specialty: '-', fee: 0 },
+
+                get filteredTherapists() {
+                    return this.therapists.filter(t => 
+                        t.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                        t.specialty.toLowerCase().includes(this.searchQuery.toLowerCase())
+                    );
+                },
+
+                selectSpecialist(t) {
+                    this.selectedTherapist = t;
+                    this.totalAmount = t.fee.toLocaleString();
+                    this.view = 'patient';
+                    window.scrollTo(0, 0);
+                },
+
+                generateInvoice() {
+                    if(this.selectedTherapist.fee === 0) return alert('Select a specialist first!');
+                    this.bookings.unshift({
+                        name: this.patient.name,
+                        doc: this.selectedTherapist.name,
+                        date: this.appointmentDate,
+                        total: this.totalAmount
+                    });
+                    this.view = 'history';
+                },
+
+                init() { 
+                    lucide.createIcons();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

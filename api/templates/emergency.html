@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhysioExpert | Emergency Kit Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Poppins', sans-serif; background: #F8FAFC; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body x-data="kitSystem()">
+
+    <header class="sticky top-0 z-[100] bg-white/90 backdrop-blur-md px-6 py-4 flex justify-between items-center shadow-sm border-b border-slate-100">
+        <div class="flex items-center gap-2">
+            <div class="bg-red-600 p-2 rounded-xl text-white">
+                <i data-lucide="ambulance"></i>
+            </div>
+            <h1 class="text-xl font-black text-slate-800 tracking-tight">Physio<span class="text-red-600 text-2xl">Expert</span></h1>
+        </div>
+
+        <nav class="flex bg-slate-100 p-1 rounded-2xl">
+            <button @click="view = 'store'" :class="view === 'store' ? 'bg-white shadow text-red-600' : 'text-slate-500'" class="px-6 py-2 rounded-xl text-xs font-bold transition-all">Store</button>
+            <button @click="view = 'history'" :class="view === 'history' ? 'bg-white shadow text-slate-900' : 'text-slate-500'" class="px-6 py-2 rounded-xl text-xs font-bold transition-all">Order History</button>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6">
+
+        <div x-show="view === 'store'" class="mb-10 flex flex-col md:flex-row gap-6 items-center justify-between">
+            <div class="w-full">
+                <h2 class="text-4xl font-black text-slate-900 leading-tight">Emergency <br><span class="text-red-600">Response Kits</span></h2>
+                <p class="text-slate-500 mt-2 font-medium italic">26 specialized kits with 15-min delivery support.</p>
+            </div>
+            <div class="relative w-full md:w-[500px]">
+                <i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 w-5"></i>
+                <input type="text" x-model="search" placeholder="Search by injury (bite, fever, cut)..." 
+                       class="w-full pl-14 pr-6 py-5 bg-white border border-slate-200 rounded-[2rem] outline-none shadow-sm focus:ring-4 focus:ring-red-500/10 transition-all text-lg">
+            </div>
+        </div>
+
+        <div x-show="view === 'store'" x-transition class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <template x-for="kit in filteredKits" :key="kit.id">
+                <div class="bg-white p-8 rounded-[3.5rem] border border-slate-100 shadow-sm hover:shadow-2xl transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-4 bg-red-50 text-red-600 rounded-2xl group-hover:bg-red-600 group-hover:text-white transition-all">
+                            <i :data-lucide="kit.icon" class="w-8 h-8"></i>
+                        </div>
+                        <span class="text-[10px] font-black px-4 py-2 bg-slate-100 rounded-full uppercase tracking-widest" x-text="kit.status"></span>
+                    </div>
+                    
+                    <h3 class="font-black text-slate-800 text-2xl mb-2" x-text="kit.name"></h3>
+                    <p class="text-sm text-slate-500 leading-relaxed h-12 overflow-hidden" x-text="kit.short"></p>
+                    
+                    <div class="flex items-center justify-between py-5 border-y border-dashed border-slate-100 my-6">
+                        <p class="text-3xl font-black text-slate-900" x-text="'₹'+kit.price"></p>
+                        <p class="text-sm font-bold text-red-600 flex items-center gap-1"><i data-lucide="zap" class="w-4"></i> <span x-text="kit.delivery"></span></p>
+                    </div>
+
+                    <button @click="openForm(kit)" class="w-full py-5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl shadow-slate-200">
+                        Request Now
+                    </button>
+                </div>
+            </template>
+        </div>
+
+        <div x-show="view === 'history'" x-transition class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-black text-slate-800 mb-8">Recent Orders & Proofs</h2>
+            
+            <div class="space-y-6">
+                <template x-for="order in orders" :key="order.id">
+                    <div class="bg-white p-8 rounded-[3rem] border border-slate-200 flex flex-col md:flex-row gap-8 relative overflow-hidden shadow-sm">
+                        <div class="absolute left-0 top-0 w-3 h-full bg-red-600"></div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-[10px] font-black bg-red-100 text-red-600 px-3 py-1 rounded-full uppercase" x-text="order.kitName"></span>
+                                <span class="text-[10px] font-bold text-slate-400" x-text="order.time"></span>
+                            </div>
+                            <h4 class="text-2xl font-black text-slate-900" x-text="order.patientName"></h4>
+                            <p class="text-md font-bold text-blue-600 mt-1" x-text="'📞 ' + order.phone"></p>
+                            <p class="mt-4 text-xs text-slate-500 font-medium bg-slate-50 p-4 rounded-2xl border border-slate-100" x-text="'📍 ' + order.address"></p>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-[10px] font-black text-orange-600 uppercase mb-2">Prescription/Note</p>
+                            <div class="p-4 bg-orange-50 rounded-2xl border border-orange-100 min-h-[100px]">
+                                <p class="text-sm italic text-orange-900" x-text="order.note"></p>
+                            </div>
+                            <div class="mt-6 flex justify-between items-center">
+                                <span class="px-4 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-black uppercase tracking-tighter">Dispatcher Notified</span>
+                                <i data-lucide="check-circle-2" class="text-green-500 w-5"></i>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <template x-if="orders.length === 0">
+                    <div class="text-center py-20 bg-white rounded-[3rem] border-2 border-dashed border-slate-200 text-slate-400 font-bold">No orders placed yet.</div>
+                </template>
+            </div>
+        </div>
+
+    </main>
+
+    <div x-show="showModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[200] flex items-center justify-center p-4" x-cloak x-transition>
+        <div class="bg-white w-full max-w-lg rounded-[3.5rem] p-10 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <h3 class="text-3xl font-black text-slate-900 mb-2">Emergency Dispatch</h3>
+            <p class="text-slate-500 text-sm mb-8" x-text="'Ordering: ' + selectedKit?.name"></p>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-4">Patient Name</label>
+                    <input type="text" x-model="form.name" class="w-full mt-1 p-5 bg-slate-50 rounded-[1.5rem] border-none ring-1 ring-slate-200 outline-none focus:ring-4 focus:ring-red-500/10 font-bold">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-4">Phone Number</label>
+                    <input type="text" x-model="form.phone" class="w-full mt-1 p-5 bg-slate-50 rounded-[1.5rem] border-none ring-1 ring-slate-200 outline-none focus:ring-4 focus:ring-red-500/10 font-bold">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-4">Delivery Address</label>
+                    <textarea x-model="form.address" rows="2" class="w-full mt-1 p-5 bg-slate-50 rounded-[1.5rem] border-none ring-1 ring-slate-200 outline-none focus:ring-4 focus:ring-red-500/10 font-bold"></textarea>
+                </div>
+                <div class="bg-red-50 p-6 rounded-[2rem] border border-red-100">
+                    <label class="text-[10px] font-black text-red-600 uppercase">Prescription / Emergency Note</label>
+                    <textarea x-model="form.note" placeholder="Any specific symptoms or medications needed..." class="w-full mt-2 bg-transparent border-none outline-none text-sm text-red-900 placeholder-red-300 font-medium"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-8">
+                <button @click="showModal = false" class="flex-1 py-4 font-bold text-slate-400">Cancel</button>
+                <button @click="submitOrder()" class="flex-1 py-5 bg-red-600 text-white rounded-[1.5rem] font-black uppercase tracking-widest shadow-xl shadow-red-200">Confirm Dispatch</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function kitSystem() {
+            return {
+                view: 'store',
+                search: '',
+                showModal: false,
+                selectedKit: null,
+                orders: [],
+                form: { name: '', phone: '', address: '', note: '' },
+
+                kits: [
+                    { id: 1, name: "Essential First Aid", status: "Available", price: "349", delivery: "12 mins", icon: "plus-circle", short: "Standard kit for minor cuts, antiseptic liquid and bandages." },
+                    { id: 2, name: "Advanced Asthma Kit", status: "Low Stock", price: "899", delivery: "25 mins", icon: "wind", short: "Oxygen spacers and emergency inhaler support tools." },
+                    { id: 3, name: "Critical Snake Bite Kit", status: "Available", price: "1299", delivery: "15 mins", icon: "shield-alert", short: "Suction pumps and specialized compression bandages." },
+                    { id: 4, name: "Fire & Burn Care", status: "Available", price: "550", delivery: "20 mins", icon: "flame", short: "Water-based cooling gels and non-stick sterile dressings." },
+                    { id: 5, name: "Cardiac Support Kit", status: "Low Stock", price: "2499", delivery: "30 mins", icon: "heart-pulse", short: "CPR masks and emergency medication support tools." },
+                    { id: 6, name: "Road Accident Kit", status: "Available", price: "750", delivery: "10 mins", icon: "truck", short: "Heavy dressings and splints for trauma support." },
+                    { id: 7, name: "Pediatric Fever Kit", status: "Available", price: "450", delivery: "18 mins", icon: "baby", short: "Kid-safe fever patches and cooling accessories." },
+                    { id: 8, name: "Diabetic Hypo Kit", status: "Available", price: "320", delivery: "15 mins", icon: "droplet", short: "Glucose gels for sudden sugar crashes." },
+                    { id: 9, name: "Eye Injury Kit", status: "Available", price: "280", delivery: "22 mins", icon: "eye", short: "Sterile eye wash and protective shields." },
+                    { id: 10, name: "Poison Response Kit", status: "Low Stock", price: "600", delivery: "28 mins", icon: "skull", short: "Activated charcoal and emergency ingestion guides." },
+                    { id: 11, name: "Sports Sprain Kit", status: "Available", price: "599", delivery: "12 mins", icon: "activity", short: "Ice packs and kinesiology compression tape." },
+                    { id: 12, name: "Elderly Fall Care", status: "Available", price: "1100", delivery: "20 mins", icon: "user", short: "Hip protectors and fragile skin wound care." },
+                    { id: 13, name: "Dental Emergency Kit", status: "Available", price: "399", delivery: "25 mins", icon: "sparkles", short: "Temporary filling material and tooth saver box." },
+                    { id: 14, name: "Allergy Relief Kit", status: "Available", price: "1800", delivery: "15 mins", icon: "alert-triangle", short: "Severe allergic reaction and sting relief support." },
+                    { id: 15, name: "Traveler Defense Kit", status: "Available", price: "250", delivery: "30 mins", icon: "briefcase", short: "N95 protection and medical grade sanitizers." },
+                    { id: 16, name: "Bone Fracture Kit", status: "Available", price: "950", delivery: "20 mins", icon: "bone", short: "Inflatable splints to immobilize broken limbs." },
+                    { id: 17, name: "Post-Surgery Kit", status: "Low Stock", price: "1500", delivery: "40 mins", icon: "clipboard-check", short: "Suture care and waterproof medical dressings." },
+                    { id: 18, name: "Insect Sting Kit", status: "Available", price: "199", delivery: "15 mins", icon: "bug", short: "Extraction tools and anti-itch localized ointments." },
+                    { id: 19, name: "Heat Stroke Kit", status: "Available", price: "400", delivery: "18 mins", icon: "sun", short: "Rehydration salts and cooling accessories." },
+                    { id: 20, name: "Nosebleed Kit", status: "Available", price: "150", delivery: "12 mins", icon: "minus-circle", short: "Nasal packing plugs and pressure clips." },
+                    { id: 21, name: "Drowning Rescue Kit", status: "Available", price: "2200", delivery: "35 mins", icon: "waves", short: "Manual resuscitator and thermal blankets." },
+                    { id: 22, name: "Maternity Emergency Kit", status: "Low Stock", price: "2800", delivery: "30 mins", icon: "heart", short: "Emergency drapes and sterile cord clamps." },
+                    { id: 23, name: "Deep Bleed Kit", status: "Available", price: "1350", delivery: "10 mins", icon: "scissors", short: "Tourniquets and blood-clotting hemostatic gauze." },
+                    { id: 24, name: "Home Lab Sample Kit", status: "Available", price: "120", delivery: "20 mins", icon: "test-tube", short: "Sterile containers and collection swabs." },
+                    { id: 25, name: "Seizure Safety Kit", status: "Available", price: "300", delivery: "25 mins", icon: "zap-off", short: "Protective mouth and head safety gear." },
+                    { id: 26, name: "Industrial Chemical Kit", status: "Available", price: "1900", delivery: "20 mins", icon: "flask-conical", short: "Chemical neutralizing irrigation and PPE." }
+                ],
+
+                get filteredKits() {
+                    return this.kits.filter(k => k.name.toLowerCase().includes(this.search.toLowerCase()));
+                },
+
+                openForm(kit) {
+                    this.selectedKit = kit;
+                    this.showModal = true;
+                },
+
+                submitOrder() {
+                    if(!this.form.name || !this.form.phone || !this.form.address) {
+                        alert("Emergency: Fill Patient Name, Phone and Location!");
+                        return;
+                    }
+                    this.orders.unshift({
+                        id: Date.now(),
+                        kitName: this.selectedKit.name,
+                        patientName: this.form.name,
+                        phone: this.form.phone,
+                        address: this.form.address,
+                        note: this.form.note || "N/A",
+                        time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                    });
+                    this.showModal = false;
+                    this.view = 'history';
+                    this.form = { name: '', phone: '', address: '', note: '' };
+                    setTimeout(() => lucide.createIcons(), 100);
+                },
+
+                init() { lucide.createIcons(); }
+            }
+        }
+    </script>
+</body>
+</html>

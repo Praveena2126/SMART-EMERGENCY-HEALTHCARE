@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AuraMedic | Smart Emergency Health Care</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">              
+
+<style>
+/* --- ANIMATED BACKGROUND --- */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(-45deg, #eef2f7, #dde5ed, #f9fbff, #e0eafc);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* --- NAVBAR --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background: rgba(15, 76, 129, 0.95);
+    backdrop-filter: blur(10px);
+    color: white;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+}
+
+.logo { font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* --- LANGUAGE SELECT --- */
+.lang-select {
+    background: white !important;
+    color: #0f4c81 !important;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.login-btn, .logout-btn {
+    padding: 8px 25px;
+    background: white;
+    color: #0f4c81;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn { background: #ff4d4d; color: white; display: none; }
+
+/* --- HERO & SLIDER --- */
+.hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+}
+
+.slider-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+.slide { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s; }
+.slide.active { opacity: 1; }
+.hero-overlay { background: rgba(0, 0, 0, 0.5); width: 100%; height: 100%; position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.hero h1 { font-size: 52px; margin-bottom: 20px; }
+.hero p { font-size: 20px; max-width: 800px; padding: 0 20px; }
+
+/* --- SERVICES (FLOATING & BLINKING) --- */
+#services-section { display: none; padding: 80px 8%; background: #fdfdfd; }
+.section-title { text-align: center; margin-bottom: 40px; color: #0f4c81; font-size: 36px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes blinkGlow { 50% { box-shadow: 0 0 25px rgba(15, 76, 129, 0.5); border-color: #0f4c81; } }
+
+.card { 
+    background: white; border-radius: 15px; overflow: hidden; border: 1px solid #eee; cursor: pointer;
+    animation: float 5s ease-in-out infinite; transition: 0.3s;
+}
+.card:hover { animation: blinkGlow 1.2s infinite; transform: scale(1.05); }
+.card img { width: 100%; height: 200px; object-fit: cover; }
+.card-content { padding: 20px; text-align: center; }
+
+/* --- MODALS --- */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 2000; }
+.modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 480px; position: relative; max-height: 85vh; overflow-y: auto; }
+.close-btn { position: absolute; top: 15px; right: 20px; cursor: pointer; font-size: 24px; color: #333; }
+
+/* --- FEEDBACK STYLES --- */
+.fb-question { margin-bottom: 8px; font-weight: 600; color: #0f4c81; font-size: 15px; }
+.star-rating { display: flex; flex-direction: row-reverse; justify-content: center; font-size: 35px; margin-bottom: 15px; }
+.star-rating input { display: none; }
+.star-rating label { color: #ccc; cursor: pointer; transition: 0.2s; }
+.star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #f39c12; }
+
+.submit-btn { width: 100%; padding: 12px; background: #0f4c81; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+/* --- ABOUT STYLES --- */
+.contact-info-box { background: #f0f4f8; padding: 15px; border-radius: 8px; border-left: 4px solid #0f4c81; margin-top: 15px; }
+</style>
+</head>
+
+<body>
+    <div class="header-nav">
+    <div class="module-title">🏥 Smart Emergency Health Care</div>
+    <div class="nav-buttons" id="navArea"></div>
+</div>
+
+<div class="menu">
+    <a href="{% url 'donar' %}">Donor</a>
+    <a href="{% url 'recipitant' %}">Recipitant</a>
+    <a href="{% url 'medicine' %}">Medicine</a>
+    <a href="{% url 'bloodcamp' %}">Bloodcamp</a>
+    <a href="{% url 'emergency' %}">Emergency</a>
+    <a href="{% url 'physiotheraphy' %}">Physiotherapy</a>
+    <a href="{% url 'bloodbank' %}">Bloodbank</a>
+    <a href="{% url 'homenurse' %}">Homenurse</a>
+</div>
+
+<div class="navbar">
+    <div class="logo">AuraMedic</div>
+    <div class="nav-links">
+        <a id="nav-about" onclick="openAbout()">About Us</a>
+        <a id="nav-feedback" onclick="openFeedback()">Feedback</a>
+        <select class="lang-select" id="langSelect" onchange="changeLanguage()">
+            <option value="" disabled selected>🌐 Select Language</option>
+            <option value="en">English</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+        </select>
+        <button class="login-btn" id="loginBtn" onclick="openLogin()">Login</button>
+        <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">Logout</button>
+    </div>
+</div>
+
+<div class="hero">
+    <div class="slider-bg">
+        <div class="slide active" style="background-image: url('https://images.pexels.com/photos/236380/pexels-photo-236380.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1')"></div>
+        <div class="slide" style="background-image: url('https://images.pexels.com/photos/263402/pexels-photo-263402.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1')"></div>
+        <div class="slide" style="background-image: url('https://images.pexels.com/photos/4021775/pexels-photo-4021775.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1')"></div>
+    </div>
+    <div class="hero-overlay">
+        <h1 id="hero-h1">Smart Emergency Health Care</h1>
+        <p id="hero-p">Created to support struggling people with instant medical access via AuraMedic.</p>
+    </div>
+</div>
+
+<div id="services-section">
+    <h2 class="section-title" id="serv-title">Our Services</h2>
+    <div class="grid" id="services-grid"></div>
+</div>
+
+<!-- About Modal -->
+<div class="modal-overlay" id="aboutModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeAbout()">&times;</span>
+        <h2 style="color:#0f4c81; text-align: center;">About AuraMedic</h2>
+        <p>AuraMedic is a smart initiative built to help people struggling with emergency medical needs.</p>
+        <div class="contact-info-box">
+            <p><strong>📍 Address:</strong> Adhiparasakthi Engineering College, Melmaruvathur, TN 603319</p>
+            <p><strong>📧 Email:</strong> <a href="mailto:smarthealthacare03@gmail.com">smarthealthacare03@gmail.com</a></p>
+        </div>
+        <p style="margin-top:15px; font-size: 13px; color: #666;">Developed by the Engineering Students of Adhiparasakthi Engineering College.</p>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal-overlay" id="feedbackModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeFeedback()">&times;</span>
+        <h2 style="color:#0f4c81; text-align: center;">Feedback & Complaints</h2>
+        <form action="https://formspree.io/f/smarthealthacare03@gmail.com" method="POST">
+            <div class="fb-question">Overall Rating</div>
+            <div class="star-rating">
+                <input type="radio" id="5-stars" name="rating" value="5"><label for="5-stars">★</label>
+                <input type="radio" id="4-stars" name="rating" value="4"><label for="4-stars">★</label>
+                <input type="radio" id="3-stars" name="rating" value="3"><label for="3-stars">★</label>
+                <input type="radio" id="2-stars" name="rating" value="2"><label for="2-stars">★</label>
+                <input type="radio" id="1-star" name="rating" value="1"><label for="1-star">★</label>
+            </div>
+            <select name="type" required style="width:100%; padding:10px; margin-bottom:15px;">
+                <option value="General Feedback">General Feedback</option>
+                <option value="Complaint">Raise a Complaint</option>
+            </select>
+            <textarea name="message" required placeholder="Details..." style="width:100%; height:100px; padding:10px; margin-bottom:15px;"></textarea>
+            <button type="submit" class="submit-btn">Submit to AuraMedic</button>
+        </form>
+    </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+    <div class="modal-content" style="max-width: 350px;">
+        <span class="close-btn" onclick="closeLogin()">&times;</span>
+        <h2 style="color:#0f4c81; text-align: center;">Login</h2>
+        <input type="text" placeholder="Username" style="width:100%; padding:10px; margin:10px 0; border:1px solid #ddd; border-radius:5px;">
+        <input type="password" placeholder="Password" style="width:100%; padding:10px; margin:10px 0; border:1px solid #ddd; border-radius:5px;">
+        <button onclick="loginSuccess()" class="submit-btn">Submit</button>
+    </div>
+</div>
+
+<script>
+    // HERO SLIDER
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    function nextSlide() {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+    }
+    setInterval(nextSlide, 5000);
+
+    // SERVICE IMAGES
+    const serviceImages = [
+        "https://images.pexels.com/photos/6823569/pexels-photo-6823569.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/7089020/pexels-photo-7089020.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/8460049/pexels-photo-8460049.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/263402/pexels-photo-263402.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/7551683/pexels-photo-7551683.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/4021775/pexels-photo-4021775.jpeg?auto=compress&cs=tinysrgb&w=800",
+        "https://images.pexels.com/photos/1170979/pexels-photo-1170979.jpeg?auto=compress&cs=tinysrgb&w=800"
+    ];
+
+    // TRANSLATIONS
+    const translations = {
+        en: {
+            about: "About Us", feed: "Feedback", login: "Login", logout: "Logout",
+            h1: "Smart Emergency Health Care", hp: "Created to support struggling people with instant medical access via AuraMedic.",
+            stitle: "Our Services",
+            modules: [
+                ["Donar Registration", "Register for organ/blood donation.", "/donar/"],
+                ["Recipient Registration", "Find support for patients.", "/recipitant/"],
+                ["Blood Bank", "Locate blood stocks.", "/bloodbank/"],
+                ["Blood Camp", "Find donation camps.", "/bloodcamp/"],
+                ["Physiotherapy", "Recovery programs.", "/physiotheraphy/"],
+                ["Home Nursing", "Certified home care.", "/homenurse/"],
+                ["Medicine Delivery", "Doorstep pharmacy.", "/medicine/"],
+                ["Emergency Hospital", "Nearest medical centers.", "/emergency/"]
+            ]
+        },
+        ta: {
+            about: "எங்களைப் பற்றி", feed: "கருத்து", login: "உள்நுழை", logout: "வெளியேறு",
+            h1: "ஸ்மார்ட் அவசர சிகிச்சை", hp: "ஆராமெடிக் மூலம் மக்களுக்கு உடனடி மருத்துவ உதவியை வழங்க உருவாக்கப்பட்டது.",
+            stitle: "எங்கள் சேவைகள்",
+            modules: [
+                ["দাতা பதிவு", "இரத்த தானம் செய்பவர்களுக்கான பதிவு.", "/donar/"],
+                ["பெறுநர் பதிவு", "நோயாளி உதவிக்கான பதிவு.", "/recipitant/"],
+                ["இரத்த வங்கி", "இரத்த இருப்பை கண்டறியவும்.", "/bloodbank/"],
+                ["இரத்த முகாம்", "தான முகாம்களைக் கண்டறியவும்.", "/bloodcamp/"],
+                ["பிசியோதெரபி", "மறுவாழ்வு திட்டங்கள்.", "/physiotheraphy/"],
+                ["வீட்டு செவிலியம்", "வீட்டு பராமரிப்பு சேவை.", "/homenurse/"],
+                ["மருந்து விநியோகம்", "மருந்து விநியோகம்.", "/medicine/"],
+                ["அவசர மருத்துவமனை", "அருகிலுள்ள மருத்துவமனைகள்.", "/emergency/"]
+            ]
+        }
+    };
+
+    // CHANGE LANGUAGE
+    function changeLanguage() {
+        const lang = document.getElementById("langSelect").value;
+        if(!lang) return;
+        const data = translations[lang] || translations['en'];
+        document.getElementById("nav-about").innerText = data.about;
+        document.getElementById("nav-feedback").innerText = data.feed;
+        document.getElementById("loginBtn").innerText = data.login;
+        document.getElementById("logoutBtn").innerText = data.logout;
+        document.getElementById("hero-h1").innerText = data.h1;
+        document.getElementById("hero-p").innerText = data.hp;
+        document.getElementById("serv-title").innerText = data.stitle;
+
+        const grid = document.getElementById("services-grid");
+        grid.innerHTML = "";
+        data.modules.forEach((mod, i) => {
+            grid.innerHTML += `
+                <div class="card" onclick="location.href='${mod[2]}'">
+                    <img src="${serviceImages[i]}">
+                    <div class="card-content">
+                        <h3>${mod[0]}</h3>
+                        <p>${mod[1]}</p>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // LOGIN / LOGOUT
+    function showServicesSection() {
+        document.getElementById('services-section').style.display = 'block';
+        document.getElementById('loginBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'block';
+    }
+
+    function loginSuccess() {
+        localStorage.setItem('isLoggedIn','true');
+        showServicesSection();
+        closeLogin();
+        document.getElementById('services-section').scrollIntoView({behavior:'smooth'});
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('isLoggedIn');
+        location.reload();
+    }
+
+    // MODALS
+    function openLogin(){document.getElementById('loginModal').style.display='flex';}
+    function closeLogin(){document.getElementById('loginModal').style.display='none';}
+    function openAbout(){document.getElementById('aboutModal').style.display='flex';}
+    function closeAbout(){document.getElementById('aboutModal').style.display='none';}
+    function openFeedback(){document.getElementById('feedbackModal').style.display='flex';}
+    function closeFeedback(){document.getElementById('feedbackModal').style.display='none';}
+
+    // ONLOAD
+    window.onload = () => {
+        document.getElementById("langSelect").value = "en"; 
+        changeLanguage();
+        if(localStorage.getItem('isLoggedIn')==='true'){ showServicesSection(); }
+    };
+</script>
+
+</body>
+</html>

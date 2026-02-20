@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipient Registry · TN Health</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root { --med-blue: #0056b3; --gov-red: #d90429; --bg: #f4f7f6; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); padding: 20px; color: #333; }
+        
+        .form-container { max-width: 850px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { color: var(--med-blue); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .section-title { font-size: 0.95rem; font-weight: 700; color: var(--med-blue); margin: 25px 0 10px; text-transform: uppercase; background: #eef2f7; padding: 8px 12px; border-radius: 4px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        input, select, textarea { width: 100%; padding: 13px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; outline: none; }
+        input:focus, select:focus { border-color: var(--med-blue); box-shadow: 0 0 5px rgba(0,86,179,0.2); }
+        
+        textarea { grid-column: span 2; height: 80px; }
+
+        /* Hospital & Document Section */
+        .hospital-box { background: #fdfdfd; border: 1px solid #e0e0e0; padding: 20px; border-radius: 10px; grid-column: span 2; }
+        
+        .upload-section {
+            grid-column: span 2; border: 2px dashed var(--gov-red); padding: 20px;
+            text-align: center; border-radius: 10px; background: #fffafa; margin-top: 10px;
+        }
+        .upload-section p { color: var(--gov-red); font-weight: 600; margin-bottom: 10px; font-size: 0.9rem; }
+
+        .btn-submit { 
+            width: 100%; padding: 18px; background: var(--med-blue); color: white; border: none;
+            border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 30px; transition: 0.3s;
+        }
+        .btn-submit:hover { background: #004494; transform: translateY(-2px); }
+
+        #preview-img { max-width: 150px; margin-top: 15px; display: none; border: 2px solid #ddd; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h1>Patient Recipient Registry</h1>
+    
+    <form id="registryForm">
+        <div class="section-title">1. Patient Information</div>
+        <div class="grid">
+            <input type="text" id="name" placeholder="Full Name (As per Aadhar)" required>
+            <input type="number" id="age" placeholder="Age" required>
+            
+            <select id="gender" required>
+                <option value="" disabled selected>Select Gender</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+
+            <select id="blood" required>
+                <option value="" disabled selected>Select Blood Group</option>
+                <option>A+</option><option>B+</option><option>O+</option><option>AB+</option>
+                <option>A-</option><option>B-</option><option>O-</option><option>AB-</option>
+            </select>
+            <input type="text" id="aadhar" placeholder="Aadhar Card Number" required>
+            <input type="tel" id="phone" placeholder="Contact Number" required>
+        </div>
+
+        <div class="section-title">2. Hospital & Medical Details</div>
+        <div class="grid">
+            <input type="text" id="hospitalName" placeholder="Name of the Hospital / Treatment Center" required style="grid-column: span 2; border-left: 5px solid var(--med-blue);">
+            <input type="text" id="doctorName" placeholder="Attending Doctor's Name" required>
+            <select id="priority" required>
+                <option value="" disabled selected>Priority Status</option>
+                <option>Critical (Status 1)</option>
+                <option>Urgent (Status 2)</option>
+                <option>Stable (Status 3)</option>
+            </select>
+            <input type="text" id="requirement" placeholder="Specific Requirement (e.g., Kidney / 2 Units O+ Blood)" required style="grid-column: span 2;">
+            <textarea id="address" placeholder="Residential Address for Verification" required></textarea>
+        </div>
+
+        <div class="section-title">3. Medical Proof (Mandatory)</div>
+        <div class="upload-section">
+            <p>📎 ATTACH DOCTOR'S PRESCRIPTION / HOSPITAL LETTER</p>
+            <input type="file" id="prescription" accept="image/*, .pdf" onchange="showPreview()" required>
+            <center><img id="preview-img" src="" alt="Doc Preview"></center>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="handleSubmit()">SUBMIT TO MEDICAL BOARD</button>
+    </form>
+</div>
+
+<script>
+    function showPreview() {
+        const file = document.getElementById('prescription').files[0];
+        const preview = document.getElementById('preview-img');
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    function handleSubmit() {
+        const hName = document.getElementById('hospitalName').value;
+        const pName = document.getElementById('name').value;
+        const file = document.getElementById('prescription').files[0];
+
+        if (!hName || !pName || !file) {
+            alert("Please fill all details, including Hospital Name and Prescription!");
+            return;
+        }
+
+        alert("Application for " + pName + " at " + hName + " has been successfully submitted for verification.");
+        document.querySelector('.btn-submit').innerText = "✓ APPLICATION SUBMITTED";
+        document.querySelector('.btn-submit').style.background = "#28a745";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma Express | Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f0f4f8; padding: 15px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        .header { background: #1e3c72; padding: 25px; color: white; text-align: center; }
+        .section-title { padding: 15px 20px 5px; color: #1e3c72; font-size: 1.1rem; font-weight: 700; border-bottom: 2px solid #f0f0f0; margin: 10px 20px; }
+        
+        .tabs { display: flex; padding: 15px; gap: 10px; background: #f8f9fa; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.3s; background: #e2e8f0; }
+        .active { background: #1e3c72; color: white; }
+
+        .content { padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 25px; }
+        .card { border: 1px solid #eee; padding: 12px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.2s; background: white; }
+        .card:hover, .selected { border-color: #10b981; background: #f0fdf4; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .card i { font-size: 1.5rem; color: #2a5298; margin-bottom: 8px; }
+        .card p { font-size: 0.85rem; font-weight: 600; }
+        .card small { font-size: 0.7rem; color: #777; }
+
+        .upload-box { border: 2px dashed #1e3c72; padding: 15px; border-radius: 15px; text-align: center; background: #f0f7ff; margin: 20px; cursor: pointer; }
+        
+        .form-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; outline: none; }
+        textarea { grid-column: span 2; }
+
+        .btn-order { width: calc(100% - 40px); margin: 0 20px 20px; padding: 18px; background: #10b981; color: white; border: none; border-radius: 15px; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal-active { display: flex; }
+        .track-card { background: white; width: 100%; max-width: 450px; border-radius: 25px; padding: 30px; }
+        .step { display: flex; gap: 15px; margin-bottom: 25px; position: relative; }
+        .step-icon { width: 35px; height: 35px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 2; }
+        .step-done .step-icon { background: #10b981; color: white; }
+        
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Pharma Express</h1>
+        <p>24/7 Emergency Medical Support</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="btn-kit" onclick="show('kit')">Medical Kits</button>
+        <button class="tab-btn" id="btn-med" onclick="show('med')">Medicines</button>
+    </div>
+
+    <div id="view-kit">
+        <h3 class="section-title">Emergency Kits</h3>
+        <div class="content">
+            <div class="grid">
+                <div class="card selected" onclick="select(this, 'Home First Aid')"><i class="fas fa-home"></i><br><p>Home Kit</p></div>
+                <div class="card" onclick="select(this, 'Car Safety Kit')"><i class="fas fa-car"></i><br><p>Car Kit</p></div>
+                <div class="card" onclick="select(this, 'Baby Care Kit')"><i class="fas fa-baby-carriage"></i><br><p>Baby Care</p></div>
+                <div class="card" onclick="select(this, 'Senior Citizen Kit')"><i class="fas fa-blind"></i><br><p>Elderly Kit</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-med" class="d-none">
+        <h3 class="section-title">Fever & Pain</h3>
+        <div class="content">
+            <div class="grid">
+                <div class="card" onclick="select(this, 'Paracetamol 650mg')"><i class="fas fa-pills"></i><br><p>Dolo 650</p><small>Fever</small></div>
+                <div class="card" onclick="select(this, 'Ibuprofen')"><i class="fas fa-capsules"></i><br><p>Ibuprofen</p><small>Body Pain</small></div>
+                <div class="card" onclick="select(this, 'Crocin Advance')"><i class="fas fa-pills"></i><br><p>Crocin</p><small>Headache</small></div>
+            </div>
+        </div>
+
+        <h3 class="section-title">Stomach & Digestion</h3>
+        <div class="content">
+            <div class="grid">
+                <div class="card" onclick="select(this, 'Digene Gel')"><i class="fas fa-prescription-bottle"></i><br><p>Digene</p><small>Acidity</small></div>
+                <div class="card" onclick="select(this, 'ENO Sachet')"><i class="fas fa-bolt"></i><br><p>ENO</p><small>Gas Relief</small></div>
+                <div class="card" onclick="select(this, 'Omez D')"><i class="fas fa-capsules"></i><br><p>Omez D</p><small>Stomach Pain</small></div>
+            </div>
+        </div>
+
+        <h3 class="section-title">Cold & Cough</h3>
+        <div class="content">
+            <div class="grid">
+                <div class="card" onclick="select(this, 'Vicks Action 500')"><i class="fas fa-pills"></i><br><p>Vicks Tab</p><small>Cold/Nose</small></div>
+                <div class="card" onclick="select(this, 'Benadryl Syrup')"><i class="fas fa-prescription-bottle-alt"></i><br><p>Benadryl</p><small>Cough</small></div>
+                <div class="card" onclick="select(this, 'Cetirizine')"><i class="fas fa-pills"></i><br><p>Cetirizine</p><small>Allergy</small></div>
+            </div>
+        </div>
+
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <i class="fas fa-file-medical" style="font-size: 1.5rem; color: #1e3c72;"></i>
+            <p><b>Upload Prescription</b></p>
+            <input type="file" id="fileInput" class="d-none">
+        </div>
+    </div>
+
+    <h3 class="section-title">Delivery Address</h3>
+    <div class="form-group">
+        <input type="text" id="uName" placeholder="Patient Name">
+        <input type="tel" id="uPhone" placeholder="Phone Number">
+        <textarea id="uAddr" rows="3" placeholder="Full Address (Door No, Street, Landmark, Pincode)"></textarea>
+    </div>
+
+    <button class="btn-order" onclick="placeOrder()">PLACE ORDER</button>
+</div>
+
+<div class="modal" id="trackModal">
+    <div class="track-card">
+        <h3>Tracking Your Order...</h3>
+        <div style="margin-top:20px;">
+            <div class="step step-done">
+                <div class="step-icon"><i class="fas fa-check"></i></div>
+                <div><b>Confirmed</b><br><small>Order received</small></div>
+            </div>
+            <div class="step" id="s2">
+                <div class="step-icon"><i class="fas fa-truck"></i></div>
+                <div><b>Out for Delivery</b><br><small>Rider on the way</small></div>
+            </div>
+        </div>
+        <button class="btn-order" onclick="location.reload()">Done</button>
+    </div>
+</div>
+
+<script>
+    function show(type) {
+        document.getElementById('view-kit').classList.toggle('d-none', type === 'med');
+        document.getElementById('view-med').classList.toggle('d-none', type === 'kit');
+        document.getElementById('btn-kit').classList.toggle('active', type === 'kit');
+        document.getElementById('btn-med').classList.toggle('active', type === 'med');
+    }
+
+    function select(el, name) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function placeOrder() {
+        if(!document.getElementById('uName').value) { alert("Enter Name!"); return; }
+        document.getElementById('trackModal').classList.add('modal-active');
+        setTimeout(() => document.getElementById('s2').classList.add('step-done'), 3000);
+    }
+</script>
+</body>
+</html>

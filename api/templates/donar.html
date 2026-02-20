@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Donor Registry · Tamil Nadu</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600&family=Great+Vibes&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+    :root { --tn-blue: #003366; --gold: #d4af37; --gov-red: #8d0801; --bg: #f2f4f7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: var(--bg); padding: 20px; }
+
+    .form-container {
+        max-width: 850px; margin: 20px auto; background: white;
+        padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; color: var(--tn-blue); font-family: 'Cinzel'; margin-bottom: 5px; }
+    .sub-h { text-align: center; color: #666; margin-bottom: 30px; font-size: 0.9rem; }
+
+    h3 { border-left: 5px solid var(--gov-red); padding-left: 10px; margin: 25px 0 15px; color: var(--tn-blue); font-size: 1.1rem; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; }
+    textarea { grid-column: span 2; height: 70px; }
+
+    /* Pledge Options */
+    .pledge-choice { display: flex; gap: 20px; background: #fff5f5; padding: 15px; border-radius: 10px; border: 1px dashed var(--gov-red); margin-bottom: 20px; }
+    .pledge-choice label { font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--gov-red); }
+
+    .organ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+    .organ-item { background: #f9f9f9; padding: 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .action-btns { display: flex; gap: 15px; margin-top: 35px; }
+    .btn { flex: 1; padding: 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+    .btn-submit { background: var(--tn-blue); color: white; }
+    .btn-download { background: #27ae60; color: white; display: none; }
+    .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    /* --- CERTIFICATE STYLE --- */
+    #cert-wrapper { position: absolute; left: -9999px; }
+    .certificate { width: 1000px; height: 1200px; background: #fffdf5; padding: 60px; border: 25px double var(--tn-blue); position: relative; }
+    .cert-inner { border: 3px solid var(--gold); height: 100%; padding: 50px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .cert-title { font-family: 'Playfair Display'; font-size: 3.2rem; color: var(--gov-red); margin: 15px 0; letter-spacing: 2px; }
+    .donor-name { font-family: 'Great Vibes'; font-size: 5rem; color: var(--tn-blue); margin: 10px 0; border-bottom: 2px solid var(--gold); padding: 0 60px; }
+    
+    .badge-container { display: flex; gap: 20px; margin: 20px 0; }
+    .pledge-badge { border: 2px solid var(--gov-red); color: var(--gov-red); padding: 8px 20px; border-radius: 5px; font-weight: 700; text-transform: uppercase; }
+
+    .organs-list { background: var(--tn-blue); color: white; padding: 15px 40px; border-radius: 50px; font-weight: 600; font-size: 1.2rem; margin: 20px 0; max-width: 90%; }
+    .cert-footer { width: 100%; margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+    <h1>Unified Donor Registry</h1>
+    <p class="sub-h">Government of Tamil Nadu · Health & Family Welfare Department</p>
+
+    <form id="donorForm">
+        <h3>1. Personal Details</h3>
+        <div class="grid">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="number" id="age" placeholder="Age" required>
+            <select id="blood" required>
+                <option value="">Select Blood Group</option>
+                <option>A+</option><option>B+</option><option>O+</option><option>AB+</option>
+                <option>A-</option><option>B-</option><option>O-</option><option>AB-</option>
+            </select>
+            <input type="tel" id="phone" placeholder="Phone Number" required>
+            <input type="text" id="aadhar" placeholder="Aadhar Number" required>
+            <textarea id="address" placeholder="Residential Address" required></textarea>
+        </div>
+
+        <h3>2. Choose Your Pledge</h3>
+        <div class="pledge-choice">
+            <label><input type="checkbox" id="pledgeBlood"> BLOOD DONOR</label>
+            <label><input type="checkbox" id="pledgeOrgan"> ORGAN DONOR</label>
+        </div>
+
+        <div id="organSelection" style="display:none;">
+            <h3>3. Select Organs/Tissues</h3>
+            <div class="organ-grid">
+                <label class="organ-item"><input type="checkbox" name="org" value="Heart"> Heart</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Lungs"> Lungs</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Liver"> Liver</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Kidneys"> Kidneys</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Corneas"> Corneas</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Skin"> Skin</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Bone"> Bone</label>
+                <label class="organ-item"><input type="checkbox" name="org" value="Full Body"> Full Body</label>
+            </div>
+        </div>
+
+        <div class="action-btns">
+            <button type="button" id="submitBtn" class="btn btn-submit" onclick="submitData()">Submit Pledge</button>
+            <button type="button" id="downloadBtn" class="btn btn-download" onclick="downloadCertificate()">Download Certificate</button>
+        </div>
+    </form>
+</div>
+
+<div id="cert-wrapper">
+    <div class="certificate" id="official-cert">
+        <div class="cert-inner">
+            <div style="font-family: 'Cinzel'; font-size: 1.4rem; color: var(--tn-blue);">GOVERNMENT OF TAMIL NADU</div>
+            <div class="cert-title">CERTIFICATE OF PLEDGE</div>
+            
+            <p style="font-size: 1.2rem;">This prestigious honor is conferred upon</p>
+            <div class="donor-name" id="c_name">Donor Name</div>
+            
+            <div id="c_badges" class="badge-container"></div>
+
+            <div style="font-size: 1.1rem; color: #444; margin: 10px 0;">
+                <strong>Age:</strong> <span id="c_age"></span> | <strong>Blood Group:</strong> <span id="c_blood"></span><br>
+                <strong>Aadhar:</strong> <span id="c_aadhar"></span>
+            </div>
+
+            <p style="max-width: 80%; line-height: 1.6; margin-top: 20px; font-size: 1.2rem;">
+                For the noble act of pledging life-saving support to humanity through donation. Your commitment serves as a beacon of hope for countless lives.
+            </p>
+
+            <div id="c_organ_list_area" style="display:none;">
+                <p style="margin-top:20px; font-weight:600;">PLEDGED ORGANS/TISSUES:</p>
+                <div class="organs-list" id="c_organs">HEART · LIVER · KIDNEYS</div>
+            </div>
+
+            <div class="cert-footer">
+                <div style="text-align: left;">
+                    <p><strong>Certificate ID:</strong> #<span id="c_id"></span></p>
+                    <p><strong>Date:</strong> 19/02/2026</p>
+                    <div id="qrcode" style="margin-top: 10px;"></div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 90px; height: 90px; background: var(--gold); border-radius: 50%; border: 4px double white; margin: 0 auto 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.6rem;">OFFICIAL SEAL</div>
+                    <p style="font-size: 0.8rem;">Health Dept</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-family: 'Great Vibes'; font-size: 2.2rem;">M.K. Stalin</div>
+                    <p style="border-top: 1px solid #000; font-weight: 700; font-size: 0.9rem;">Hon'ble Chief Minister</p>
+                    <p style="font-size: 0.75rem;">Tamil Nadu</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle organ selection view
+    document.getElementById('pledgeOrgan').addEventListener('change', function() {
+        document.getElementById('organSelection').style.display = this.checked ? 'block' : 'none';
+    });
+
+    let currentData = {};
+
+    function submitData() {
+        const name = document.getElementById('name').value;
+        const bPledge = document.getElementById('pledgeBlood').checked;
+        const oPledge = document.getElementById('pledgeOrgan').checked;
+        const selectedOrgans = Array.from(document.querySelectorAll('input[name="org"]:checked')).map(cb => cb.value.toUpperCase());
+
+        if(!name || (!bPledge && !oPledge)) {
+            alert("Please enter name and choose at least one pledge (Blood or Organ).");
+            return;
+        }
+
+        currentData = {
+            name: name,
+            age: document.getElementById('age').value,
+            blood: document.getElementById('blood').value,
+            aadhar: document.getElementById('aadhar').value,
+            isBlood: bPledge,
+            isOrgan: oPledge,
+            organs: selectedOrgans.join(' · '),
+            regId: "TN-" + Math.floor(100000 + Math.random() * 900000)
+        };
+
+        alert("Pledge details submitted to the Tamil Nadu Health Registry!");
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerText = "✓ Submitted";
+        document.getElementById('downloadBtn').style.display = "block";
+    }
+
+    function downloadCertificate() {
+        document.getElementById('c_name').innerText = currentData.name;
+        document.getElementById('c_age').innerText = currentData.age;
+        document.getElementById('c_blood').innerText = currentData.blood;
+        document.getElementById('c_aadhar').innerText = currentData.aadhar;
+        document.getElementById('c_id').innerText = currentData.regId;
+
+        // Set Badges
+        let badgeHTML = "";
+        if(currentData.isBlood) badgeHTML += `<span class="pledge-badge">Blood Donor</span>`;
+        if(currentData.isOrgan) badgeHTML += `<span class="pledge-badge">Organ Donor</span>`;
+        document.getElementById('c_badges').innerHTML = badgeHTML;
+
+        // Organs List Visibility
+        if(currentData.isOrgan) {
+            document.getElementById('c_organ_list_area').style.display = "block";
+            document.getElementById('c_organs').innerText = currentData.organs;
+        } else {
+            document.getElementById('c_organ_list_area').style.display = "none";
+        }
+
+        // QR Code
+        document.getElementById('qrcode').innerHTML = "";
+        new QRCode(document.getElementById("qrcode"), { text: `TN-GOV-ID:${currentData.regId}`, width: 70, height: 70 });
+
+        // Download as Image
+        html2canvas(document.getElementById('official-cert'), { scale: 1.5 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `TN_Donor_Certificate_${currentData.name}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>

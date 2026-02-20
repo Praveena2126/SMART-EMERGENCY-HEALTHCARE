@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Donation Camps 2026</title>
+
+<style>
+body { 
+    font-family: 'Segoe UI', Arial, sans-serif; 
+    background-color: #fdf2f2; 
+    margin: 0; 
+    padding: 20px; 
+}
+
+.container { 
+    max-width: 700px; 
+    margin: auto; 
+    background: white; 
+    padding: 20px; 
+    border-radius: 15px; 
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1); 
+}
+
+.header-area { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    margin-bottom: 20px; 
+}
+
+.back-btn { 
+    background: #555; 
+    color: white; 
+    padding: 8px 15px; 
+    border-radius: 5px; 
+    text-decoration: none; 
+    font-size: 14px; 
+}
+
+h2 { 
+    color: #d32f2f; 
+    margin: 0; 
+    flex-grow: 1; 
+    text-align: center; 
+}
+
+.filter-container{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.search-box, .city-dropdown { 
+    flex:1;
+    padding: 12px; 
+    border: 2px solid #ffcdd2; 
+    border-radius: 8px; 
+    font-size: 16px; 
+    outline: none; 
+}
+
+.search-box:focus, .city-dropdown:focus { 
+    border-color: #d32f2f; 
+}
+
+.camp-card { 
+    background: #fff; 
+    border: 1px solid #ffcdd2; 
+    padding: 15px; 
+    margin-bottom: 15px; 
+    border-radius: 10px; 
+    position: relative; 
+}
+
+.camp-card::before { 
+    content: ""; 
+    position: absolute; 
+    left: 0; 
+    top: 0; 
+    height: 100%; 
+    width: 5px; 
+    background: #d32f2f; 
+}
+
+.date-badge { 
+    background: #d32f2f; 
+    color: white; 
+    padding: 4px 10px; 
+    border-radius: 5px; 
+    font-size: 12px; 
+    font-weight: bold; 
+    float: right; 
+}
+
+.camp-name { 
+    font-size: 18px; 
+    font-weight: bold; 
+    color: #333; 
+    display: block; 
+    margin-bottom: 5px; 
+}
+
+.camp-info { 
+    font-size: 14px; 
+    color: #555; 
+    line-height: 1.6; 
+}
+
+#no-camp { 
+    text-align: center; 
+    color: #777; 
+    padding: 20px; 
+    display: none; 
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <a href="javascript:history.back()" class="back-btn">⬅ Back</a>
+        <h2>🩸 Upcoming Blood Camps</h2>
+    </div>
+
+    <!-- ✅ Stable Filters -->
+    <div class="filter-container">
+        <input type="text" id="campSearch" class="search-box"
+            placeholder="Search by camp or venue..." onkeyup="filterCamps()">
+
+        <select id="cityFilter" class="city-dropdown" onchange="filterCamps()">
+            <option value="">All Cities</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Madurai">Madurai</option>
+            <option value="Trichy">Trichy</option>
+            <option value="Bangalore">Bangalore</option>
+        </select>
+    </div>
+
+    <div id="campList"></div>
+    <p id="no-camp">No camps found.</p>
+</div>
+
+<script>
+
+const camps = [
+{ name:"Mega Blood Drive", date:"Feb 23, 2026", city:"Mumbai", venue:"Andheri (E)", time:"10:30 AM - 4:30 PM", organizer:"Worldline" },
+{ name:"Campus Donation Camp", date:"Feb 24, 2026", city:"Chennai", venue:"Anna University", time:"09:00 AM - 03:00 PM", organizer:"Lion's Club" },
+{ name:"Charity Blood Drive", date:"Feb 28, 2026", city:"Chennai", venue:"T Nagar", time:"10:00 AM - 05:00 PM", organizer:"Kisna Diamond" },
+{ name:"Public Health Camp", date:"Feb 28, 2026", city:"Madurai", venue:"East Veli Street", time:"10:30 AM - 04:30 PM", organizer:"Govt Hospital" },
+{ name:"Trichy Youth Drive", date:"Feb 28, 2026", city:"Trichy", venue:"Karur Bypass Rd", time:"09:30 AM - 04:00 PM", organizer:"Local NGO" },
+{ name:"Corporate Blood Drive", date:"Mar 05, 2026", city:"Bangalore", venue:"Whitefield", time:"10:00 AM - 04:00 PM", organizer:"Tech Park Services" }
+];
+
+function displayCamps(data){
+    const list=document.getElementById("campList");
+    const noResult=document.getElementById("no-camp");
+    list.innerHTML="";
+
+    if(data.length===0){
+        noResult.style.display="block";
+        return;
+    }
+
+    noResult.style.display="none";
+
+    data.forEach(camp=>{
+        list.innerHTML+=`
+        <div class="camp-card">
+            <span class="date-badge">${camp.date}</span>
+            <span class="camp-name">${camp.name}</span>
+            <div class="camp-info">
+                📍 ${camp.venue}, ${camp.city}<br>
+                🕒 ${camp.time}<br>
+                🤝 ${camp.organizer}
+            </div>
+        </div>`;
+    });
+}
+
+function filterCamps(){
+    const search=document.getElementById("campSearch").value.toLowerCase();
+    const city=document.getElementById("cityFilter").value;
+
+    const filtered=camps.filter(camp=>{
+        const matchesSearch=
+            camp.name.toLowerCase().includes(search) ||
+            camp.venue.toLowerCase().includes(search);
+
+        const matchesCity= city==="" || camp.city===city;
+
+        return matchesSearch && matchesCity;
+    });
+
+    displayCamps(filtered);
+}
+
+displayCamps(camps);
+
+</script>
+
+</body>
+</html>
